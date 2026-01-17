@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Viajando por Ti</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #14002b, #000010);
+  font-family: 'Georgia', serif;
+}
+
+/* Canvas ocupa toda la pantalla */
+canvas {
+  display: block;
+}
+
+/* Texto romántico */
+.texto {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2.2rem;
+  color: #ffd6f2;
+  opacity: 0;
+  letter-spacing: 1px;
+  text-shadow:
+    0 0 10px #ffb6e6,
+    0 0 25px rgba(255, 180, 230, 0.6);
+  animation: aparecer 6s ease-in-out forwards;
+}
+
+@keyframes aparecer {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.05);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="espacio"></canvas>
+
+<script>
+const canvas = document.getElementById("espacio");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+/* Estrellas */
+const estrellas = [];
+const cantidad = 400;
+
+for (let i = 0; i < cantidad; i++) {
+  estrellas.push({
+    x: Math.random() * canvas.width - canvas.width / 2,
+    y: Math.random() * canvas.height - canvas.height / 2,
+    z: Math.random() * canvas.width
+  });
+}
+
+function animar() {
+  ctx.fillStyle = "rgba(0, 0, 20, 0.4)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+
+  estrellas.forEach(e => {
+    e.z -= 6;
+
+    if (e.z <= 0) {
+      e.z = canvas.width;
+      e.x = Math.random() * canvas.width - canvas.width / 2;
+      e.y = Math.random() * canvas.height - canvas.height / 2;
+    }
+
+    const sx = e.x / e.z * 800;
+    const sy = e.y / e.z * 800;
+    const r = (1 - e.z / canvas.width) * 2;
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+  });
+
+  ctx.restore();
+  requestAnimationFrame(animar);
+}
+
+animar();
+
+/* Mensajes */
+const mensajes = [
+  "Te amo…",
+  "Sos la niña que amo",
+  "Sos mi princesa",
+  "Sos mi mujer",
+  "Felicidades por ser una niña tan linda",
+  "Mi corazón viaja hacia vos",
+  "Entre estrellas, siempre sos vos",
+  "Te amo más de lo que el universo alcanza"
+];
+
+let i = 0;
+
+function mostrarMensaje() {
+  const texto = document.createElement("div");
+  texto.className = "texto";
+  texto.innerText = mensajes[i];
+  document.body.appendChild(texto);
+
+  setTimeout(() => texto.remove(), 6000);
+
+  i = (i + 1) % mensajes.length;
+}
+
+mostrarMensaje();
+setInterval(mostrarMensaje, 6500);
+</script>
+
+</body>
+</html>
